@@ -1,0 +1,15 @@
+[masters]
+master ansible_host=192.168.137.10 ansible_user=vagrant
+
+[workers]
+worker1 ansible_host=192.168.137.11 ansible_user=vagrant
+worker2 ansible_host=192.168.137.12 ansible_user=vagrant
+worker3 ansible_host=192.168.137.13 ansible_user=vagrant
+
+[others]
+jenkins-internal ansible_host=192.168.137.14 ansible_user=vagrant
+nexus ansible_host=192.168.137.15 ansible_user=vagrant
+sonarqube ansible_host=192.168.137.16 ansible_user=vagrant
+
+[mgmt]
+mgmt ansible_host=192.168.137.9 ansible_user=vagrant

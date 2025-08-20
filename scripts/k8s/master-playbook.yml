@@ -1,0 +1,55 @@
+- name: Configure Kubernetes master node
+  hosts: masters
+  become: yes
+  tasks:
+
+    - name: Ensure containerd is installed
+      apt:
+        name: containerd
+        state: present
+        update_cache: yes
+
+    - name: Enable and start containerd
+      systemd:
+        name: containerd
+        enabled: yes
+        state: started
+
+    - name: Enable IPv4 forwarding
+      sysctl:
+        name: net.ipv4.ip_forward
+        value: '1'
+        state: present
+        reload: yes
+
+    - name: Initialize Kubernetes cluster
+      command: kubeadm init --pod-network-cidr=192.168.0.0/16 --apiserver-advertise-address=192.168.137.10
+      args:
+        creates: /etc/kubernetes/admin.conf
+
+    - name: Create .kube directory for vagrant user
+      file:
+        path: /home/vagrant/.kube
+        state: directory
+        owner: vagrant
+        group: vagrant
+        mode: '0755'
+
+    - name: Copy kube admin config to vagrant's kube config
+      copy:
+        src: /etc/kubernetes/admin.conf
+        dest: /home/vagrant/.kube/config
+        remote_src: yes
+        owner: vagrant
+        group: vagrant
+        mode: '0644'
+
+    - name: Install Calico CNI plugin
+      become_user: vagrant
+      environment:
+        KUBECONFIG: /home/vagrant/.kube/config
+      shell: |
+        curl -fsSL https://raw.githubusercontent.com/projectcalico/calico/v3.27.2/manifests/calico.yaml -o calico.yaml
+        kubectl apply -f calico.yaml
+      args:
+        executable: /bin/bash
